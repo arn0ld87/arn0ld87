@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" width="800" height="160" role="img" aria-label="Inner media query test">
+<style>
+.bg{fill:#FFD400}.fg{fill:#0A0F1C}.n{display:none}
+@media (prefers-color-scheme: dark){.bg{fill:#0C2A6B}.fg{fill:#FFD400}}
+@media (max-width: 500px){.w{display:none}.n{display:inline}}
+@keyframes rise{from{transform:translateY(12px)}to{transform:translateY(0)}}
+.a{animation:rise .6s ease-out both}
+@media (prefers-reduced-motion: reduce){.a{animation:none}}
+</style>
+<rect class="bg" width="800" height="160"/>
+<g class="a" font-family="Helvetica,Arial,sans-serif" font-size="48" font-weight="700">
+<text class="fg w" x="24" y="96">INNER: WIDE</text><text class="fg n" x="24" y="96">INNER: NARROW</text></g>
+</svg>
