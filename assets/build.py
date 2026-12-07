@@ -20,6 +20,7 @@ import json
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -131,9 +132,12 @@ def route(points, color: str, cls: str = "", radius: float = 18, width: float = 
     d.append(f"L{num(points[-1][0])} {num(points[-1][1])}")
     # --l is the path length (polyline, an upper bound); without CSS variables the line stays solid
     length = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(points, points[1:]))
-    klass = f' class="ln {cls}" style="--l:{length:.0f}"' if cls else ""
-    return (f'<path d="{"".join(d)}" fill="none" stroke="{color}" stroke-width="{num(width)}" '
-            f'stroke-linecap="round" stroke-linejoin="round"{klass}/>')
+    shape = (f'<path d="{"".join(d)}" fill="none" stroke="{color}" stroke-width="{num(width)}" '
+             f'stroke-linecap="round" stroke-linejoin="round"')
+    if not cls:
+        return shape + "/>"
+    # a faint copy underneath keeps the whole map visible while the top copy draws
+    return f'{shape} stroke-opacity=".35"/>{shape} class="ln {cls}" style="--l:{length:.0f}"/>'
 
 
 def station(x, y, t, r: float = 7.5) -> str:
@@ -191,19 +195,20 @@ def svg(w: int, h: int, label: str, body: str, css: str = "") -> str:
 HERO_LABEL = (
     "Liniennetz von Alexander Schneider, angehender Fachinformatiker für Systemintegration in Leipzig, "
     "offen für Angebote. Linie 1 Infrastruktur führt über homelab und Blog zu Arbeitgebern, "
-    "Linie 2 Lokal statt Cloud über Chappe, harness-qwen und agora zu Selbsthostern, "
+    "Linie 2 Lokal statt Cloud über agora, harness-qwen, Chappe und Skill-Archiv zu Selbsthostern, "
     "Linie 3 Lernen über Linux-Krimi und AP1 zu Lernenden."
 )
 
 
 def hero_wide(t) -> str:
-    W, H = 880, 540
+    W, H = 880, 512
     case_x = 668
     y1 = 334                      # backbone, line 1
     cx, bx = 300, 410             # interchange Leipzig, interchange Blog
     o = []
     o.append(SEMI.draw("Alexander Schneider", 0, 60, 54, t["ink"]))
     o.append(MED.draw("Angehender Fachinformatiker für Systemintegration", 1, 98, 22, t["ink2"]))
+    o.append('<g transform="translate(0 -28)">')
 
     # lines: 2 and 3 first, the backbone on top
     o.append(route([(10, 486), (148, 486), (cx, y1), (400, 234), (540, 234)], t["l2"], "b"))
@@ -216,6 +221,7 @@ def hero_wide(t) -> str:
     o.append(station(116, 486, t))
     o.append(station(224, 410, t))
     o.append(station(cx, 236, t))
+    o.append(station(452, 234, t))
     o.append(station(bx, 430, t))
     o.append(interchange(cx, y1 + 6, t))
     o.append(interchange(bx, y1 + 6, t))
@@ -230,9 +236,10 @@ def hero_wide(t) -> str:
     o.append(lab("homelab", 104, y1 - 24, "middle"))
     o.append(lab("Leipzig", cx - 20, y1 - 24, "end"))
     o.append(lab("Blog", bx, y1 - 24, "middle"))
-    o.append(lab("Chappe", 22, 460))
+    o.append(lab("agora", 22, 460))
     o.append(lab("harness-qwen", 62, 522))
-    o.append(lab("agora", 244, 426))
+    o.append(lab("Chappe", 244, 426))
+    o.append(lab("Skill-Archiv", 452, 264, "middle"))
     o.append(lab("Linux-Krimi", cx - 20, 243, "end"))
     o.append(lab("AP1", bx + 20, 437))
 
@@ -243,6 +250,7 @@ def hero_wide(t) -> str:
     o.append(dest("Lernende", bx + 34, 512))
 
     o.append(plate(652, y1 + 28, "Offen für Angebote", 20, "end"))
+    o.append("</g>")
     o.append(photo_case(case_x, 0, W - case_x, H, SRC / "figure-case-wide.jpg", "case"))
     return svg(W, H, HERO_LABEL, "".join(o), DRAW_CSS)
 
@@ -268,6 +276,7 @@ def hero_narrow(t) -> str:
     o.append(station(88, 488, t, 7))
     o.append(station(132, 444, t, 7))
     o.append(station(cx, 300, t, 7))
+    o.append(station(306, 320, t, 7))
     o.append(station(bx, 500, t, 7))
     o.append(interchange(cx, y1 + 6, t))
     o.append(interchange(bx, y1 + 6, t))
@@ -280,9 +289,10 @@ def hero_narrow(t) -> str:
     o.append(lab("homelab", 58, y1 - 20, "middle"))
     o.append(lab("Leipzig", cx - 18, y1 - 20, "end"))
     o.append(lab("Blog", bx, y1 - 20, "middle"))
-    o.append(lab("Chappe", 56, 542))
+    o.append(lab("agora", 56, 542))
     o.append(lab("harness-qwen", 104, 494))
-    o.append(lab("agora", 148, 450))
+    o.append(lab("Chappe", 148, 450))
+    o.append(lab("Skill-Archiv", 306, 344, "middle"))
     o.append(lab("Linux-Krimi", cx - 18, 305, "end"))
     o.append(lab("AP1", bx + 18, 505))
 
@@ -359,7 +369,7 @@ def stats_items(s: dict):
         (de(s["commits"]), "Commits"),
         (de(s["pull_requests"]), "Pull Requests"),
         (de(s["issues"]), "Issues"),
-        (de(s["repositories"]), "Repositories"),
+        (de(s["repositories"]), "Aktive Repos"),
     ]
 
 
@@ -369,8 +379,9 @@ def stats_date(s: dict) -> str:
 
 
 def stats_label(s: dict) -> str:
-    parts = ", ".join(f"{v} {k}" for v, k in stats_items(s))
-    return f"Zwölf Monate Betrieb: {parts}. {stats_date(s)}."
+    parts = ", ".join(f"{v} {k}" for v, k in stats_items(s)[:-1])
+    return (f"Zwölf Monate Betrieb: {parts}, {de(s['repositories'])} Repositories mit eigenen Commits. "
+            f"{stats_date(s)}.")
 
 
 def stats_wide(s: dict) -> str:
@@ -387,20 +398,30 @@ def stats_wide(s: dict) -> str:
 
 
 def stats_narrow(s: dict) -> str:
-    W, H = 400, 352
-    items = stats_items(s)
+    W, H = 400, 344
     o = [f'<rect width="{W}" height="{H}" rx="12" fill="{NOTICE}"/>']
     o.append(SEMI.draw("Zwölf Monate Betrieb", 20, 40, 19, NOTICE_INK))
     o.append(f'<rect x="20" y="56" width="{W - 40}" height="2" fill="{NOTICE_INK}"/>')
-    o.append(SEMI.draw(items[0][0], 20, 116, 52, NOTICE_INK, tnum=True))
-    o.append(MED.draw(items[0][1], 21, 142, 17, NOTICE_INK))
-    for i, (value, name) in enumerate(items[1:]):
+    for i, (value, name) in enumerate(stats_items(s)):
         x = 20 + (i % 2) * 188
-        y = 200 + (i // 2) * 76
+        y = 106 + (i // 2) * 76
         o.append(SEMI.draw(value, x, y, 36, NOTICE_INK, tnum=True))
         o.append(MED.draw(name, x + 1, y + 24, 16, NOTICE_INK))
     o.append(MED.draw(stats_date(s), 20, H - 20, 15, NOTICE_INK))
     return svg(W, H, stats_label(s), "".join(o))
+
+
+def profile_calendar_total() -> int | None:
+    """The one-year total exactly as the public profile shows it; None if the page changed."""
+    request = urllib.request.Request(f"https://github.com/users/{LOGIN}/contributions",
+                                     headers={"X-Requested-With": "XMLHttpRequest", "User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            page = " ".join(response.read().decode("utf-8", "replace").split())
+    except OSError:
+        return None
+    found = re.search(r"([0-9][0-9,]*) contributions? in the last year", page)
+    return int(found.group(1).replace(",", "")) if found else None
 
 
 def fetch_stats() -> None:
@@ -414,11 +435,15 @@ def fetch_stats() -> None:
     )
     out = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}"], check=True, capture_output=True, text=True)
     c = json.loads(out.stdout)["data"]["user"]["contributionsCollection"]
+    api_total = c["contributionCalendar"]["totalContributions"]
+    shown = profile_calendar_total()
     DATA.mkdir(exist_ok=True)
     (DATA / "stats.json").write_text(json.dumps({
         "date": today.isoformat(),
-        "source": "GitHub GraphQL API, contributionsCollection, last 365 days",
-        "contributions": c["contributionCalendar"]["totalContributions"],
+        "source": "contributions: public profile calendar (falls back to the API total); "
+                  "everything else: GitHub GraphQL API, contributionsCollection, last 365 days",
+        "contributions": shown or api_total,
+        "contributions_api": api_total,
         "commits": c["totalCommitContributions"],
         "pull_requests": c["totalPullRequestContributions"],
         "issues": c["totalIssueContributions"],

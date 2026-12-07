@@ -1,9 +1,10 @@
 {
   "date": "2026-12-07",
-  "source": "GitHub GraphQL API, contributionsCollection, last 365 days",
-  "contributions": 8358,
+  "source": "contributions: public profile calendar (falls back to the API total); everything else: GitHub GraphQL API, contributionsCollection, last 365 days",
+  "contributions": 8762,
+  "contributions_api": 8359,
   "commits": 3159,
-  "pull_requests": 1463,
+  "pull_requests": 1464,
   "issues": 934,
   "repositories": 30
 }
