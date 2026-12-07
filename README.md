@@ -22,14 +22,17 @@ Durch dieses Profil führen drei Linien: [Linie 1](#linie-1-infrastruktur) für 
 
 - **[homelab](https://github.com/arn0ld87/homelab)**: Specs und Runbooks für die Neuplanung meines Homelabs. Sie entstehen, bevor auf den Maschinen etwas passiert.
 - **[alexle135.de](https://github.com/arn0ld87/alexle135.de)**: Portfolio, Blog und Lernplattform, serverseitig gerendert auf dem eigenen Server. Zu sehen unter [alex-schneider.dev](https://alex-schneider.dev).
-- **Werkzeuge**, jeweils dort verlinkt, wo sie vorkommen: Tailscale, Prometheus, Grafana und AdGuard Home sind im [homelab](https://github.com/arn0ld87/homelab) spezifiziert. Docker, Neo4j und Ollama tragen [agora](https://github.com/arn0ld87/agora). Astro und Node 22 stecken hinter [alexle135.de](https://github.com/arn0ld87/alexle135.de).
-- **Arbeitsweise**:
-  1. Wiederkehrendes automatisieren.
-  2. Infrastruktur so bauen, dass sie sich reproduzieren lässt.
-  3. Erst härten, dann öffnen.
-  4. Erst messen, dann vermuten.
-  5. Zuerst die Kommandozeile, die GUI dort, wo sie hilft.
-  6. Ein Backup zählt erst, wenn die Wiederherstellung geprobt ist.
+
+Die Werkzeuge stehen dort, wo sie vorkommen: Tailscale, Prometheus, Grafana und AdGuard Home sind im [homelab](https://github.com/arn0ld87/homelab) spezifiziert. Docker, Neo4j und Ollama tragen [agora](https://github.com/arn0ld87/agora). Astro und Node 22 stecken hinter [alexle135.de](https://github.com/arn0ld87/alexle135.de).
+
+Sechs Regeln, nach denen ich arbeite:
+
+1. Wiederkehrendes automatisieren.
+2. Infrastruktur so bauen, dass sie sich reproduzieren lässt.
+3. Erst härten, dann öffnen.
+4. Erst messen, dann vermuten.
+5. Zuerst die Kommandozeile, die GUI dort, wo sie hilft.
+6. Ein Backup zählt erst, wenn die Wiederherstellung geprobt ist.
 
 Endstation: [Kontakt](#endstation-kontakt)
 
@@ -79,7 +82,7 @@ Die Zahlen kommen aus der GitHub-API und liegen als Datei im Repository. Hier z�
 
 ## Endstation: Kontakt
 
-<img src="assets/portrait.svg" align="right" width="132" alt="Porträt von Alexander Schneider">
+<img src="assets/portrait.svg" align="right" width="112" alt="Porträt von Alexander Schneider">
 
 Am schnellsten geht es über das [Kontaktformular](https://alex-schneider.dev/kontakt). Mehr über mich und meine Arbeitsweise steht auf [alex-schneider.dev](https://alex-schneider.dev/ueber-mich).
 

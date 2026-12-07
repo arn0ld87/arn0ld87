@@ -325,10 +325,12 @@ def strip_wide(n: int, t) -> str:
 
 
 def strip_narrow(n: int, t) -> str:
-    W, H = 400, 150
     line = LINES[n]
     color = t[f"l{n}"]
-    y = 112
+    # the slanted names set the height: longest name at 45 degrees, plus room for the terminus below
+    rise = max(MED.width(name, 16) for name in line["stops"]) * 0.7071
+    y = round(rise) + 34
+    W, H = 400, y + 44
     o = [route([(24, y), (392, y)], color)]
     xs = [66 + i * 204 / (len(line["stops"]) - 1) for i in range(len(line["stops"]))]
     for x, name in zip(xs, line["stops"]):
